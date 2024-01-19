@@ -166,10 +166,9 @@ public class FlinkKafkaInternalProducer<K, V> implements Producer<K, V> {
         }
     }
 
-    @Override
     public void close(Duration duration) {
         synchronized (producerClosingLock) {
-            kafkaProducer.close(duration);
+            kafkaProducer.close(duration.getSeconds(), TimeUnit.SECONDS);
             if (LOG.isDebugEnabled()) {
                 LOG.debug(
                         "Closed internal KafkaProducer {}. Stacktrace: {}",
@@ -216,15 +215,16 @@ public class FlinkKafkaInternalProducer<K, V> implements Producer<K, V> {
 
             Object transactionManager = getField(kafkaProducer, "transactionManager");
             synchronized (transactionManager) {
-                Object topicPartitionBookkeeper =
-                        getField(transactionManager, "topicPartitionBookkeeper");
-
-                invoke(
-                        transactionManager,
-                        "transitionTo",
-                        getEnum(
-                                "org.apache.kafka.clients.producer.internals.TransactionManager$State.INITIALIZING"));
-                invoke(topicPartitionBookkeeper, "reset");
+                // Fit lower version of kafka-clients.
+                Object nextSequence = getField(transactionManager, "nextSequence");
+                invoke(nextSequence, "clear");
+                Object lastAckedSequence = getField(transactionManager, "lastAckedSequence");
+                invoke(lastAckedSequence, "clear");
+                Object inflightBatchesBySequence =
+                        getField(transactionManager, "inflightBatchesBySequence");
+                invoke(inflightBatchesBySequence, "clear");
+                Object lastAckedOffset = getField(transactionManager, "lastAckedOffset");
+                invoke(lastAckedOffset, "clear");
 
                 Object producerIdAndEpoch = getField(transactionManager, "producerIdAndEpoch");
                 setField(producerIdAndEpoch, "producerId", producerId);
@@ -330,7 +330,9 @@ public class FlinkKafkaInternalProducer<K, V> implements Producer<K, V> {
             } else {
                 // we don't have an operation but this operation string is also used in
                 // addPartitionsToTransactionHandler.
-                result = new TransactionalRequestResult("AddPartitionsToTxn");
+
+                // adapt lower version of kafka client
+                result = new TransactionalRequestResult();
                 result.done();
             }
             return result;

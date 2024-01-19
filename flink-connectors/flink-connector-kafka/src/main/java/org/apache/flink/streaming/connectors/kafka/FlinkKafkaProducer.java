@@ -179,7 +179,7 @@ public class FlinkKafkaProducer<IN>
     public static final int DEFAULT_KAFKA_PRODUCERS_POOL_SIZE = 5;
 
     /** Default value for kafka transaction timeout. */
-    public static final Time DEFAULT_KAFKA_TRANSACTION_TIMEOUT = Time.hours(1);
+    public static final Time DEFAULT_KAFKA_TRANSACTION_TIMEOUT = Time.minutes(15);
 
     /** Configuration key for disabling the metrics reporting. */
     public static final String KEY_DISABLE_METRICS = "flink.disable-metrics";
