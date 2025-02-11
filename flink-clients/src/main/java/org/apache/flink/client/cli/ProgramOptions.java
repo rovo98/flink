@@ -173,7 +173,8 @@ public class ProgramOptions extends CommandLineOptions {
             configuration.setInteger(CoreOptions.DEFAULT_PARALLELISM, getParallelism());
         }
 
-        configuration.setBoolean(DeploymentOptions.ATTACHED, !getDetachedMode());
+        // :: rovo98 -: Enable detached mode by default.
+        configuration.setBoolean(DeploymentOptions.ATTACHED, false);
         configuration.setBoolean(
                 DeploymentOptions.SHUTDOWN_IF_ATTACHED, isShutdownOnAttachedExit());
         ConfigUtils.encodeCollectionToConfig(
