@@ -582,9 +582,7 @@ public class YarnClusterDescriptor implements ClusterDescriptor<ApplicationId> {
         LOG.info("Cluster specification: {}", validClusterSpecification);
 
         final ClusterEntrypoint.ExecutionMode executionMode =
-                detached
-                        ? ClusterEntrypoint.ExecutionMode.DETACHED
-                        : ClusterEntrypoint.ExecutionMode.NORMAL;
+                ClusterEntrypoint.ExecutionMode.DETACHED;
 
         flinkConfiguration.setString(
                 ClusterEntrypoint.INTERNAL_CLUSTER_EXECUTION_MODE, executionMode.toString());
@@ -600,10 +598,10 @@ public class YarnClusterDescriptor implements ClusterDescriptor<ApplicationId> {
                         validClusterSpecification);
 
         // print the application id for user to cancel themselves.
-        if (detached) {
-            final ApplicationId yarnApplicationId = report.getApplicationId();
-            logDetachedClusterInformation(yarnApplicationId, LOG);
-        }
+        //        if (detached) {
+        final ApplicationId yarnApplicationId = report.getApplicationId();
+        logDetachedClusterInformation(yarnApplicationId, LOG);
+        //        }
 
         setClusterEntrypointInfoToConfig(report);
 
@@ -809,6 +807,7 @@ public class YarnClusterDescriptor implements ClusterDescriptor<ApplicationId> {
         // Set-up ApplicationSubmissionContext for the application
 
         final ApplicationId appId = appContext.getApplicationId();
+        LOG.info("Submitting application master " + appId);
 
         // ------------------ Add Zookeeper namespace to local flinkConfiguraton ------
         setHAClusterIdIfNotSet(configuration, appId);
@@ -1174,7 +1173,6 @@ public class YarnClusterDescriptor implements ClusterDescriptor<ApplicationId> {
         Thread deploymentFailureHook =
                 new DeploymentFailureHook(yarnApplication, fileUploader.getApplicationDir());
         Runtime.getRuntime().addShutdownHook(deploymentFailureHook);
-        LOG.info("Submitting application master " + appId);
         yarnClient.submitApplication(appContext);
 
         LOG.info("Waiting for the cluster to be allocated");
